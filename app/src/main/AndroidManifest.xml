@@ -10,9 +10,17 @@
     <!-- Hold a multicast lock for LLMNR link-local name resolution -->
     <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
 
-    <!-- Background capture service -->
+    <!--
+      Background capture service.
+
+      specialUse, not dataSync. Neither service synchronises anything: CaptureService
+      runs dumpcap writing packets to a local file, and VpnCaptureService records its
+      own local tunnel. dataSync is scoped to upload/download/backup/sync work and from
+      Android 15 carries a six-hour daily cap, which would silently truncate a long
+      capture - the one thing a capture tool must not do.
+    -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!--
       No storage permission. Captures and exports go to Documents/pocketpcap through
@@ -56,14 +64,26 @@
             android:name=".service.CaptureService"
             android:enabled="true"
             android:exported="false"
-            android:foregroundServiceType="dataSync" />
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Continuous local network packet capture. The user starts a
+                    capture explicitly and it must keep recording to a file while the app
+                    is in the background, with a persistent notification carrying a stop
+                    control. No data is transmitted off the device." />
+        </service>
 
         <service
             android:name=".service.VpnCaptureService"
             android:enabled="true"
             android:exported="false"
-            android:foregroundServiceType="dataSync"
+            android:foregroundServiceType="specialUse"
             android:permission="android.permission.BIND_VPN_SERVICE">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Rootless local packet capture through VpnService. The tunnel
+                    exists only on the device to record its own traffic to a file; it does
+                    not proxy, modify or forward traffic to any remote server." />
             <intent-filter>
                 <action android:name="android.net.VpnService" />
             </intent-filter>
