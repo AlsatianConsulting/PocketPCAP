@@ -209,8 +209,8 @@ Uninstalling the app removes app-scoped storage, and drops PocketPCAP's ownershi
 
 ## Screenshots
 
-All screenshots are taken from the running release build on a Pixel 7 (Android 16),
-reading a real 496-packet `wlan1` capture. Nothing here is a mock-up.
+All screenshots are the running app on Android's emulator. The capture shown is simulated traffic
+between documentation addresses.
 
 ### Summary first — what is in this capture
 
